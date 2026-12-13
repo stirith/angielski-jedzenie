@@ -540,6 +540,15 @@ function chip(d) {
     <span>${esc(d.emoji || '📘')}</span>${esc(d.name)}<small>${d.words.length}</small></button>`;
 }
 
+// Bez planu na dni: wszystkie słówka naraz, tylko licznik do kartkówki i ile już umiesz.
+function viewCountdown() {
+  const words = allWords();
+  const known = words.filter(isMastered).length;
+  const left = dayNum(state.settings.testDate) - dayNum(todayIso());
+  const when = left > 1 ? `za ${left} ${dni(left)}` : left === 1 ? 'jutro' : left === 0 ? 'dzisiaj' : 'już była';
+  return `<p class="count">Kartkówka ${esc(plDate(state.settings.testDate))}: <b>${when}</b> · umiesz <b>${known}/${words.length}</b></p>`;
+}
+
 function viewHome() {
   const sel = selectedWords();
   const hard = hardWords();
@@ -549,7 +558,7 @@ function viewHome() {
   <header class="top">
     <h1>English · Jedzenie <span aria-hidden="true">🍎</span></h1>
   </header>
-  ${viewToday()}
+  ${viewCountdown()}
   <h2 class="section">Listy</h2>
   <section class="chips">${state.decks.map(chip).join('')}</section>
   <p class="count">${sel.length ? `Wybrane słówka: <b>${sel.length}</b>` : 'Zaznacz listy, które chcesz poćwiczyć'}</p>
@@ -628,21 +637,15 @@ function viewSettings() {
   return `
   <header class="top"><h1>Ustawienia</h1></header>
   <div class="settings">
-    <section><h2>Plan „Dzisiaj”</h2>
-      <div class="row2 dates">
-        <label class="field"><span>Początek nauki</span><input type="date" data-date="planStart" value="${esc(s.planStart)}"></label>
-        <label class="field"><span>Data testu</span><input type="date" data-date="testDate" value="${esc(s.testDate)}"></label>
-      </div>
-      <p class="hint">Codziennie ok. ${WORDS_PER_DAY} nowych słówek. Gdy się skończą, są powtórki mieszane.
-        ${MOCK_TEST ? 'Ostatnie 2 dni przed testem to powtórka całości i próbny test.' : 'Ostatni dzień przed sprawdzianem to powtórka słówek, których jeszcze nie umiesz.'}
-        Ustaw datę sprawdzianu, a plan sam się przeliczy.</p></section>
+    <section><h2>Kartkówka</h2>
+      <label class="field"><span>Data kartkówki</span><input type="date" data-date="testDate" value="${esc(s.testDate)}"></label></section>
     <section><h2>Kierunek</h2>${seg('direction', [['pl-de', 'PL → EN'], ['de-pl', 'EN → PL'], ['mix', 'Mieszany']])}
       <p class="hint">Dotyczy fiszek i testu. Mieszany losuje kierunek przy każdym słówku.</p></section>
     <section><h2>Rodzaj testu</h2>${seg('testType', [['choice', 'Wybór z 3'], ['type', 'Wpisywanie'], ['mix', 'Mix']])}</section>
     <section class="toggles">
       ${toggle('speak', 'Czytaj po angielsku', 'Wymowa słówka po odpowiedzi')}
     </section>
-    <p class="hint">Przy wpisywaniu wielkie litery, apostrof i kropki nie są błędem: <b>whats your name</b> i <b>PE</b>
+    <p class="hint">Przy wpisywaniu wielkie litery, apostrof i kropki nie są błędem: <b>Orange juice</b> i <b>orange juice</b>
       są zaliczane, a aplikacja pokazuje poprawną pisownię. Po polsku brak ogonków też jest OK.</p>
     <section><h2>Dane</h2>
       <button class="ghost wide" data-action="resetStats">Wyzeruj postępy</button>

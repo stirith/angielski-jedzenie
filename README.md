@@ -10,8 +10,8 @@ z nowymi słówkami. Bez serwera i bez kont, wszystko w przeglądarce (`localSto
   z tym, co zostało wpisane.
 - **Posłuchaj i napisz** – dyktando: słówko czytane po angielsku (głos en-GB), trzeba je wpisać.
 - Przy wpisywaniu wielkie litery i spacje nie są błędem; `yoghurt` i `yogurt` są dobre.
-- **Plan „Dzisiaj”**: po 10 nowych słówek dziennie, potem powtórki. Daty startu i testu zmienisz w Ustawieniach
-  (domyślnie start 13.12, kartkówka 17.12.2026 – nauka do 16.12).
+- **Bez podziału na dni**: wszystkie 38 słówek od razu. Na ekranie głównym licznik do kartkówki (17.12.2026, zmiana
+  w Ustawieniach) i ile słówek już umiesz. Kod planu „Dzisiaj” z wersji unit1 został, ale nie jest pokazywany.
 - Pole `de` w kodzie oznacza słówko obce (tu: angielskie) – nazwa została z wersji niemieckiej.
 
 ## Uruchomienie lokalne
