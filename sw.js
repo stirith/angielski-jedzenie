@@ -1,6 +1,5 @@
-// Offline: odpowiedź z pamięci podręcznej, w tle pobranie świeżej wersji.
-// Po zmianie plików podbij wersję, żeby stara pamięć się wyczyściła.
-const CACHE = 'angielski-jedzenie-v3';
+// Najpierw sieć (zawsze najnowsza wersja), bez sieci – kopia z pamięci podręcznej.
+const CACHE = 'angielski-jedzenie-v4';
 const ASSETS = ['./', './index.html', './app.js', './style.css', './manifest.webmanifest',
   './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 
@@ -16,14 +15,11 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(cached => {
-    const fresh = fetch(e.request).then(res => {
-      if (res.ok && new URL(e.request.url).origin === location.origin) {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
-      }
-      return res;
-    }).catch(() => cached);
-    return cached || fresh;
-  }));
+  e.respondWith(fetch(e.request, { cache: 'no-store' }).then(res => {
+    if (res.ok && new URL(e.request.url).origin === location.origin) {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put(e.request, copy));
+    }
+    return res;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });

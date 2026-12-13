@@ -3,8 +3,7 @@
 PWA do nauki 38 słówek angielskich o jedzeniu (z dwóch kartek od nauczyciela). Kopia aplikacji `angielski-unit1`
 z nowymi słówkami. Bez serwera i bez kont, wszystko w przeglądarce (`localStorage`).
 
-- **38 słówek w 5 listach**: Posiłki, Na śniadanie, Owoce i warzywa, Na obiad, Słodkie i pieczenie (`START_DECKS` w `app.js`).
-  Na starcie wszystkie listy są zaznaczone.
+- **38 słówek w jednej liście, bez kategorii** (`START_DECKS` w `app.js`) – fiszki i testy zawsze ze wszystkich naraz.
 - **Fiszki** (PL→EN, EN→PL albo mieszane) i **Test** (wybór z 3, wpisywanie albo mix – w Ustawieniach).
 - **Test: jak to się pisze?** – zawsze po polsku → wpisz po angielsku, każde słówko raz, na końcu wynik i lista błędów
   z tym, co zostało wpisane.
@@ -23,4 +22,4 @@ python3 -m http.server 8765
 ## Instalacja na iPhonie
 
 Adres: https://stirith.github.io/angielski-jedzenie/ → w Safari
-**Udostępnij → Do ekranu początkowego**. Działa offline. Po zmianie plików podbij `CACHE` w `sw.js`.
+**Udostępnij → Do ekranu początkowego**. Działa offline. Service worker pobiera najpierw z sieci (nowa wersja od razu), offline – z pamięci.

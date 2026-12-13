@@ -1,18 +1,18 @@
 'use strict';
 
-const STORE_KEY = 'slowka-en-jedzenie-v1';
+const STORE_KEY = 'slowka-en-jedzenie-v2';
 
 // Listy startowe: słówka „jedzenie” z kartek od nauczyciela (38 słówek).
 // Format "angielski = polski", kilka znaczeń po ukośniku. Pole `de` w kodzie = słówko angielskie (nazwa z wersji DE).
 const START_DECKS = [
-  ['meals', 'Posiłki', '🍽️', `breakfast = śniadanie
+  ['food', 'Jedzenie', '🍎', `breakfast = śniadanie
 lunch = lunch / drugie śniadanie
 dinner = obiad
 sandwich = kanapka
 salad = sałatka
 make = robić / przyrządzać
-diary = dzienniczek`],
-  ['breakfast', 'Na śniadanie', '🥛', `milk = mleko
+diary = dzienniczek
+milk = mleko
 butter = masło
 cheese = ser
 yoghurt / yogurt = jogurt
@@ -21,15 +21,15 @@ jam = dżem
 bread = chleb
 cereal = płatki śniadaniowe
 orange juice = sok pomarańczowy
-water = woda`],
-  ['fruitveg', 'Owoce i warzywa', '🍎', `apple = jabłko
+water = woda
+apple = jabłko
 strawberry = truskawka
 lemon = cytryna
 tomato = pomidor
 potato = ziemniak
 vegetable = warzywo
-fruit = owoc / owoce`],
-  ['mains', 'Na obiad', '🍗', `chicken = kurczak
+fruit = owoc / owoce
+chicken = kurczak
 fish = ryba
 meat = mięso
 ham = szynka
@@ -37,8 +37,8 @@ sausage = kiełbaska
 tuna = tuńczyk
 pasta = makaron
 rice = ryż
-chips = frytki`],
-  ['sweet', 'Słodkie i pieczenie', '🍫', `chocolate = czekolada
+chips = frytki
+chocolate = czekolada
 sugar = cukier
 flour = mąka
 biscuit = ciasteczko / herbatnik
@@ -227,7 +227,8 @@ function todayIso() {
 }
 
 function selectedWords() {
-  return uniqueWords(state.decks.filter(d => state.selected.includes(d.id)).flatMap(d => d.words));
+  // Bez kategorii: zawsze wszystkie słówka naraz.
+  return allWords();
 }
 
 function allWords() {
@@ -546,7 +547,7 @@ function viewCountdown() {
   const known = words.filter(isMastered).length;
   const left = dayNum(state.settings.testDate) - dayNum(todayIso());
   const when = left > 1 ? `za ${left} ${dni(left)}` : left === 1 ? 'jutro' : left === 0 ? 'dzisiaj' : 'już była';
-  return `<p class="count">Kartkówka ${esc(plDate(state.settings.testDate))}: <b>${when}</b> · umiesz <b>${known}/${words.length}</b></p>`;
+  return `<p class="count">Wszystkie słówka naraz: <b>${words.length}</b> · umiesz <b>${known}/${words.length}</b><br>Kartkówka ${esc(plDate(state.settings.testDate))}: <b>${when}</b></p>`;
 }
 
 function viewHome() {
@@ -559,9 +560,6 @@ function viewHome() {
     <h1>English · Jedzenie <span aria-hidden="true">🍎</span></h1>
   </header>
   ${viewCountdown()}
-  <h2 class="section">Listy</h2>
-  <section class="chips">${state.decks.map(chip).join('')}</section>
-  <p class="count">${sel.length ? `Wybrane słówka: <b>${sel.length}</b>` : 'Zaznacz listy, które chcesz poćwiczyć'}</p>
   <div class="big">
     <button class="big-btn cards" data-action="startCards" ${dis}>
       <span class="ico">🃏</span><span><b>Fiszki</b><small>${LABELS.direction[s.direction]}</small></span>
@@ -572,13 +570,6 @@ function viewHome() {
     <button class="big-btn spell" data-action="startSpelling" ${dis}>
       <span class="ico">✍️</span><span><b>Test: jak to się pisze?</b><small>Wpisz słówko po angielsku</small></span>
     </button>
-    <div class="levels" aria-label="Fiszki według poziomu">
-      ${LEVELS.map(([lvl, ico, label]) => {
-        const n = sel.filter(w => levelOf(w) === lvl).length;
-        return `<button class="level-btn level-${lvl}" data-action="startCardsLevel" data-level="${lvl}" ${n ? '' : 'disabled'}>
-          <span>${ico}</span><b>${label}</b><small>${n} ${n === 1 ? 'fiszka' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'fiszki' : 'fiszek'}</small></button>`;
-      }).join('')}
-    </div>
     <div class="extra">
       <button class="mini-btn" data-action="startListen" ${dis}><span>🎧</span><b>Posłuchaj i wybierz</b></button>
       <button class="mini-btn" data-action="startDictation" ${dis}><span>🎧✍️</span><b>Posłuchaj i napisz</b></button>
@@ -787,7 +778,7 @@ function testSummary() {
 }
 
 const VIEWS = { home: viewHome, lists: viewLists, edit: viewEdit, settings: viewSettings, cards: viewCards, test: viewTest };
-const TABS = [['home', '📚', 'Nauka'], ['lists', '📝', 'Listy'], ['settings', '⚙️', 'Ustawienia']];
+const TABS = [['home', '📚', 'Nauka'], ['settings', '⚙️', 'Ustawienia']];
 
 function render() {
   document.getElementById('app').innerHTML = VIEWS[view]();
@@ -1037,6 +1028,9 @@ function init() {
   }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
+    // Nowa wersja przejęła stronę → jednorazowe przeładowanie, żeby nie zostawał stary widok.
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
   }
   render();
 }
