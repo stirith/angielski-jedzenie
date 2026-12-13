@@ -99,6 +99,7 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: v
 .big-btn.test .ico { background: #dff3e6; }
 .big-btn.hard .ico { background: #fff0c7; }
 .big-btn.spell .ico { background: #e2e8ff; }
+.big-btn.spell-wrong .ico { background: #fbe5e3; }
 .big-btn b { display: block; font-size: 22px; }
 .big-btn small { color: var(--muted); font-size: 14px; }
 @media (prefers-color-scheme: dark) {
@@ -106,6 +107,7 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: v
   .big-btn.test .ico { background: #1d3a29; }
   .big-btn.hard .ico { background: #44391b; }
   .big-btn.spell .ico { background: #232c4d; }
+  .big-btn.spell-wrong .ico { background: #3d1d1f; }
 }
 
 /* Pasek postępu */

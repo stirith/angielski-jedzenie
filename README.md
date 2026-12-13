@@ -7,6 +7,9 @@ z nowymi słówkami. Bez serwera i bez kont, wszystko w przeglądarce (`localSto
 - **Fiszki** (PL→EN, EN→PL albo mieszane) i **Test** (wybór z 3, wpisywanie albo mix – w Ustawieniach).
 - **Test: jak to się pisze?** – zawsze po polsku → wpisz po angielsku, każde słówko raz, na końcu wynik i lista błędów
   z tym, co zostało wpisane.
+- **Pisz tylko błędne** – po teście pisowni na ekranie głównym pojawia się przycisk z liczbą błędnych słówek. Test z nich
+  zostawia tylko te, które znów są źle (38 → 15 → 10 → …). Pełny test pisowni ustawia listę od nowa. Bezbłędny test ją czyści
+  i przycisk znika (`state.spellWrong` w `localStorage`).
 - **Posłuchaj i napisz** – dyktando: słówko czytane po angielsku (głos en-GB), trzeba je wpisać.
 - Przy wpisywaniu wielkie litery i spacje nie są błędem; `yoghurt` i `yogurt` są dobre.
 - **Bez podziału na dni**: wszystkie 38 słówek od razu. Na ekranie głównym licznik do kartkówki (17.12.2026, zmiana

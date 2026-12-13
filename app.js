@@ -202,7 +202,7 @@ function load() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { /* brak dostępu do pamięci */ }
   if (!s || !Array.isArray(s.decks)) {
-    return { decks: startDecks(), selected: START_DECKS.map(d => d[0]), settings: { ...DEFAULT_SETTINGS }, stats: {}, plan: { days: {} }, activity: {} };
+    return { decks: startDecks(), selected: START_DECKS.map(d => d[0]), settings: { ...DEFAULT_SETTINGS }, stats: {}, plan: { days: {} }, activity: {}, spellWrong: [] };
   }
   // Stara domyślna data (25.11) zapisana przed zmianą → właściwy termin sprawdzianu.
   if (s.settings && s.settings.testDate === '2026-12-18') s.settings.testDate = DEFAULT_SETTINGS.testDate;
@@ -213,6 +213,7 @@ function load() {
     stats: s.stats || {},
     plan: s.plan && s.plan.days ? s.plan : { days: {} },
     activity: s.activity || {},
+    spellWrong: Array.isArray(s.spellWrong) ? s.spellWrong : [],
   };
 }
 
@@ -570,6 +571,9 @@ function viewHome() {
     <button class="big-btn spell" data-action="startSpelling" ${dis}>
       <span class="ico">✍️</span><span><b>Test: jak to się pisze?</b><small>Wpisz słówko po angielsku</small></span>
     </button>
+    ${spellWrongWords().length ? `<button class="big-btn spell-wrong" data-action="startSpellWrong">
+      <span class="ico">🎯</span><span><b>Pisz tylko błędne</b><small>${spellWrongWords().length} z ostatniego testu pisowni</small></span>
+    </button>` : ''}
     <div class="extra">
       <button class="mini-btn" data-action="startListen" ${dis}><span>🎧</span><b>Posłuchaj i wybierz</b></button>
       <button class="mini-btn" data-action="startDictation" ${dis}><span>🎧✍️</span><b>Posłuchaj i napisz</b></button>
@@ -762,7 +766,7 @@ function testSummary() {
   return `
   <div class="summary">
     <div class="stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('')}</div>
-    ${s.opts.mock ? '<p class="sub">Wynik próbnego testu</p>' : s.opts.spelling ? '<p class="sub">Wynik testu pisowni</p>' : ''}
+    ${s.opts.mock ? '<p class="sub">Wynik próbnego testu</p>' : s.opts.spelling ? `<p class="sub">${s.opts.onlyWrong ? 'Test pisowni – tylko błędne' : 'Test pisowni – wszystkie słówka'}</p>` : ''}
     <h1>${s.score} / ${total}</h1>
     <p class="sub">${retried ? 'za pierwszym razem · ' : ''}${pct >= 90 ? 'Rewelacja!' : pct >= 70 ? 'Bardzo dobrze!' : pct >= 40 ? 'Nieźle, ćwicz dalej!' : 'Spróbuj jeszcze raz, dasz radę!'}</p>
     ${s.mistakes.length ? `<ul class="mistakes">${s.mistakes.map(m => {
@@ -770,7 +774,7 @@ function testSummary() {
       const typed = m.q.type === 'type' && m.given ? `<s>${esc(m.given)}</s>` : '';
       return `<li><span>${fmt(toGerman ? m.q.w.pl : m.q.w.de, !toGerman)}</span><b>${fmt(toGerman ? m.q.w.de : m.q.w.pl, toGerman)}${typed}</b></li>`;
     }).join('')}</ul>
-    <button class="${s.opts.plan && !s.opts.mock ? 'ghost' : 'primary'} wide" data-action="repeatMistakes">Powtórz błędy (${s.mistakes.length})</button>` : ''}
+    <button class="${s.opts.plan && !s.opts.mock ? 'ghost' : 'primary'} wide" data-action="repeatMistakes">${s.opts.spelling ? `Pisz tylko błędne (${s.mistakes.length})` : `Powtórz błędy (${s.mistakes.length})`}</button>` : s.opts.spelling ? '<p class="sub">Bez błędów – lista błędnych jest pusta 🎉</p>' : ''}
     ${s.opts.plan ? '<button class="primary wide" data-action="home">Dalej: następny krok →</button>'
       : '<button class="ghost wide" data-action="again">Jeszcze raz</button>'}
     <button class="ghost wide" data-action="home">Wróć</button>
@@ -904,6 +908,22 @@ function submitTyped() {
   answer(input.value.trim(), result, matched);
 }
 
+// Test pisowni: całość albo tylko słówka z błędami z ostatniego testu pisowni.
+// Wynik każdego skończonego testu (pełnego albo z błędów) zastępuje listę błędów.
+function spellWrongWords() {
+  return (state.spellWrong || []).map(wordByKey).filter(Boolean);
+}
+
+function startSpelling(words, onlyWrong) {
+  startTest(words, {
+    dir: 'pl-de', type: 'type', noRequeue: true, spelling: true, onlyWrong,
+    onDone() {
+      state.spellWrong = session.mistakes.map(m => keyOf(m.q.w));
+      save();
+    },
+  });
+}
+
 const actions = {
   home: () => go('home'),
   lists: () => go('lists'),
@@ -924,7 +944,8 @@ const actions = {
   startListen: () => startTest(selectedWords(), { type: 'listen' }),
   startArticles: () => startTest(selectedWords().filter(w => splitArticle(w.de)), { type: 'article' }),
   // Test pisowni: zawsze PL → EN i wpisywanie, każde słówko raz (błędy nie wracają), wynik na końcu.
-  startSpelling: () => startTest(selectedWords(), { dir: 'pl-de', type: 'type', noRequeue: true, spelling: true }),
+  startSpelling: () => startSpelling(selectedWords(), false),
+  startSpellWrong: () => startSpelling(spellWrongWords(), true),
   startDictation: () => startTest(selectedWords(), { dir: 'pl-de', type: 'type', dictation: true }),
   again: () => startTest(session.words, session.opts),
   flip() {
@@ -954,6 +975,7 @@ const actions = {
   },
   next: () => nextQuestion(),
   repeatMistakes() {
+    if (session.opts.spelling) { startSpelling(session.mistakes.map(m => m.q.w), true); return; }
     const { onDone, mock, ...opts } = session.opts;
     startTest(session.mistakes.map(m => m.q.w), { ...opts, all: true, plan: false });
   },
