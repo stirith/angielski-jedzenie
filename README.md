@@ -11,7 +11,7 @@ z nowymi słówkami. Bez serwera i bez kont, wszystko w przeglądarce (`localSto
 - **Posłuchaj i napisz** – dyktando: słówko czytane po angielsku (głos en-GB), trzeba je wpisać.
 - Przy wpisywaniu wielkie litery i spacje nie są błędem; `yoghurt` i `yogurt` są dobre.
 - **Plan „Dzisiaj”**: po 10 nowych słówek dziennie, potem powtórki. Daty startu i testu zmienisz w Ustawieniach
-  (domyślnie start 13.12, test 18.12.2026).
+  (domyślnie start 13.12, kartkówka 17.12.2026 – nauka do 16.12).
 - Pole `de` w kodzie oznacza słówko obce (tu: angielskie) – nazwa została z wersji niemieckiej.
 
 ## Uruchomienie lokalne

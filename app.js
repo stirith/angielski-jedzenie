@@ -54,7 +54,7 @@ const DEFAULT_SETTINGS = {
   requireArticle: false,
   speak: true,
   planStart: '2026-12-13',
-  testDate: '2026-12-18', // nauka do dnia przed testem; zmiana w Ustawieniach
+  testDate: '2026-12-17', // kartkówka 17.12, nauka do dnia przed testem; zmiana w Ustawieniach
 };
 
 const LABELS = {
@@ -205,7 +205,7 @@ function load() {
     return { decks: startDecks(), selected: START_DECKS.map(d => d[0]), settings: { ...DEFAULT_SETTINGS }, stats: {}, plan: { days: {} }, activity: {} };
   }
   // Stara domyślna data (25.11) zapisana przed zmianą → właściwy termin sprawdzianu.
-  if (s.settings && s.settings.testDate === '2026-11-25') s.settings.testDate = DEFAULT_SETTINGS.testDate;
+  if (s.settings && s.settings.testDate === '2026-12-18') s.settings.testDate = DEFAULT_SETTINGS.testDate;
   return {
     decks: s.decks,
     selected: Array.isArray(s.selected) ? s.selected : [],
